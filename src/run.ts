@@ -553,8 +553,6 @@ export async function downloadHelm(
          )
       }
 
-
-
       fs.chmodSync(helmDownloadPath, '755')
       const extractedPath =
          getPlatform() === 'windows'
