@@ -4091,11 +4091,11 @@ var require_util2 = __commonJS({
     var { isUint8Array } = __require("node:util/types");
     var { webidl } = require_webidl();
     var supportedHashes = [];
-    var crypto5;
+    var crypto4;
     try {
-      crypto5 = __require("node:crypto");
+      crypto4 = __require("node:crypto");
       const possibleRelevantHashes = ["sha256", "sha384", "sha512"];
-      supportedHashes = crypto5.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+      supportedHashes = crypto4.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
     } catch {
     }
     function responseURL(response) {
@@ -4368,7 +4368,7 @@ var require_util2 = __commonJS({
       }
     }
     function bytesMatch(bytes, metadataList) {
-      if (crypto5 === void 0) {
+      if (crypto4 === void 0) {
         return true;
       }
       const parsedMetadata = parseMetadata(metadataList);
@@ -4383,7 +4383,7 @@ var require_util2 = __commonJS({
       for (const item of metadata) {
         const algorithm = item.algo;
         const expectedValue = item.hash;
-        let actualValue = crypto5.createHash(algorithm).update(bytes).digest("base64");
+        let actualValue = crypto4.createHash(algorithm).update(bytes).digest("base64");
         if (actualValue[actualValue.length - 1] === "=") {
           if (actualValue[actualValue.length - 2] === "=") {
             actualValue = actualValue.slice(0, -2);
@@ -5447,8 +5447,8 @@ var require_body = __commonJS({
     var { multipartFormDataParser } = require_formdata_parser();
     var random;
     try {
-      const crypto5 = __require("node:crypto");
-      random = (max) => crypto5.randomInt(0, max);
+      const crypto4 = __require("node:crypto");
+      random = (max) => crypto4.randomInt(0, max);
     } catch {
       random = (max) => Math.floor(Math.random(max));
     }
@@ -17087,13 +17087,13 @@ var require_frame = __commonJS({
     "use strict";
     var { maxUnsigned16Bit } = require_constants5();
     var BUFFER_SIZE = 16386;
-    var crypto5;
+    var crypto4;
     var buffer = null;
     var bufIdx = BUFFER_SIZE;
     try {
-      crypto5 = __require("node:crypto");
+      crypto4 = __require("node:crypto");
     } catch {
-      crypto5 = {
+      crypto4 = {
         // not full compatibility, but minimum.
         randomFillSync: function randomFillSync(buffer2, _offset, _size) {
           for (let i = 0; i < buffer2.length; ++i) {
@@ -17106,7 +17106,7 @@ var require_frame = __commonJS({
     function generateMask() {
       if (bufIdx === BUFFER_SIZE) {
         bufIdx = 0;
-        crypto5.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
+        crypto4.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
       }
       return [buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++]];
     }
@@ -17178,9 +17178,9 @@ var require_connection = __commonJS({
     var { Headers: Headers2, getHeadersList } = require_headers();
     var { getDecodeSplit } = require_util2();
     var { WebsocketFrameSend } = require_frame();
-    var crypto5;
+    var crypto4;
     try {
-      crypto5 = __require("node:crypto");
+      crypto4 = __require("node:crypto");
     } catch {
     }
     function establishWebSocketConnection(url2, protocols, client, ws, onEstablish, options) {
@@ -17200,7 +17200,7 @@ var require_connection = __commonJS({
         const headersList = getHeadersList(new Headers2(options.headers));
         request.headersList = headersList;
       }
-      const keyValue = crypto5.randomBytes(16).toString("base64");
+      const keyValue = crypto4.randomBytes(16).toString("base64");
       request.headersList.append("sec-websocket-key", keyValue);
       request.headersList.append("sec-websocket-version", "13");
       for (const protocol of protocols) {
@@ -17230,7 +17230,7 @@ var require_connection = __commonJS({
             return;
           }
           const secWSAccept = response.headersList.get("Sec-WebSocket-Accept");
-          const digest = crypto5.createHash("sha1").update(keyValue + uid).digest("base64");
+          const digest = crypto4.createHash("sha1").update(keyValue + uid).digest("base64");
           if (secWSAccept !== digest) {
             failWebsocketConnection(ws, "Incorrect hash received in Sec-WebSocket-Accept header.");
             return;
@@ -31109,7 +31109,7 @@ var require_form_data = __commonJS({
     var parseUrl2 = __require("url").parse;
     var fs5 = __require("fs");
     var Stream = __require("stream").Stream;
-    var crypto5 = __require("crypto");
+    var crypto4 = __require("crypto");
     var mime = require_mime_types();
     var asynckit = require_asynckit();
     var setToStringTag = require_es_set_tostringtag();
@@ -31318,7 +31318,7 @@ var require_form_data = __commonJS({
       return Buffer.concat([dataBuffer, Buffer.from(this._lastBoundary())]);
     };
     FormData3.prototype._generateBoundary = function() {
-      this._boundary = "--------------------------" + crypto5.randomBytes(12).toString("hex");
+      this._boundary = "--------------------------" + crypto4.randomBytes(12).toString("hex");
     };
     FormData3.prototype.getLengthSync = function() {
       var knownLength = this._overheadLength + this._valueLength;
@@ -33056,7 +33056,7 @@ import * as os7 from "os";
 import * as path6 from "path";
 import * as util5 from "util";
 import * as fs4 from "fs";
-import * as crypto4 from "crypto";
+import { createHash } from "crypto";
 
 // node_modules/@actions/core/lib/command.js
 import * as os from "os";
@@ -41142,7 +41142,7 @@ async function validateSubscription() {
   }
 }
 var helmToolName = "helm";
-var stableHelmVersion = "v3.18.4";
+var stableHelmVersion = "v4.3.1";
 async function run() {
   await validateSubscription();
   let version = getInput("version");
@@ -41161,6 +41161,35 @@ async function run() {
     version = "latest";
   }
   const downloadBaseURL = getInput("downloadBaseURL", { required: false });
+  const downloadBaseURLFallback = getInput("downloadBaseURLFallback", {
+    required: false
+  });
+  const checksumPolicy = getChecksumPolicy(
+    getInput("checksum-policy", { required: false })
+  );
+  if (version.toLocaleLowerCase() === "latest") {
+    const fallbackToDefault = getInput("latest-fallback").toLowerCase() !== "false";
+    version = await getLatestHelmVersion(fallbackToDefault);
+  } else if (isMajorMinorShaped(version)) {
+    try {
+      version = await resolveLatestPatchVersion(downloadBaseURL, version);
+    } catch (error2) {
+      if (!downloadBaseURLFallback) {
+        throw error2;
+      }
+      warning(
+        `Unable to resolve the latest Helm patch from '${downloadBaseURL}': ${error2 instanceof Error ? error2.message : String(error2)}. Trying fallback '${downloadBaseURLFallback}'`
+      );
+      version = await resolveLatestPatchVersion(
+        downloadBaseURLFallback,
+        version
+      );
+    }
+    info(`Resolved latest patch Helm version to '${version}'`);
+  } else if (version[0] !== "v") {
+    version = getValidVersion(version);
+    info(`Normalized Helm version to '${version}'`);
+  }
   if (version.toLocaleLowerCase() === "latest") {
     version = await getLatestHelmVersion();
   } else if (isMajorMinorShaped(version)) {
@@ -41171,7 +41200,12 @@ async function run() {
     info(`Normalized Helm version to '${version}'`);
   }
   startGroup(`Installing ${version}`);
-  const cachedPath = await downloadHelm(downloadBaseURL, version);
+  const cachedPath = await downloadHelm(
+    downloadBaseURL,
+    version,
+    downloadBaseURLFallback,
+    checksumPolicy
+  );
   endGroup();
   try {
     if (!process.env["PATH"]?.startsWith(path6.dirname(cachedPath))) {
@@ -41184,6 +41218,15 @@ async function run() {
 }
 function getValidVersion(version) {
   return "v" + version;
+}
+function getChecksumPolicy(value) {
+  const policy = value.trim().toLowerCase() || "auto";
+  if (policy !== "auto" && policy !== "required" && policy !== "if-available" && policy !== "disabled") {
+    throw new Error(
+      `Invalid checksum-policy '${value}'. Expected auto, required, if-available, or disabled`
+    );
+  }
+  return policy;
 }
 var semVerShape = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
 function isSemVerShaped(version) {
@@ -41222,20 +41265,45 @@ function parseToolVersions(content) {
   }
   return "";
 }
-async function getLatestHelmVersion() {
-  try {
-    const response = await fetch("https://get.helm.sh/helm-latest-version");
-    const release = (await response.text()).trim();
-    if (!isSemVerShaped(release)) {
-      warning(
-        `Unexpected version format from get.helm.sh: '${release}'. Using default version ${stableHelmVersion}`
+var latestVersionURL = "https://get.helm.sh/helm-latest-version";
+var latestVersionAttempts = 3;
+var latestVersionRetryDelayMs = 1e3;
+async function fetchLatestHelmVersion() {
+  let delayMs = latestVersionRetryDelayMs;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(latestVersionURL);
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new Error(
+          `Unexpected HTTP ${response.status} from ${latestVersionURL}`
+        );
+      }
+      return (await response.text()).trim();
+    } catch (err) {
+      if (attempt >= latestVersionAttempts) {
+        throw err;
+      }
+      info(
+        `Attempt ${attempt} of ${latestVersionAttempts} to fetch the latest Helm version failed: ${err instanceof Error ? err.message : String(err)}. Retrying in ${delayMs}ms`
       );
-      return stableHelmVersion;
+      await new Promise((resolve2) => setTimeout(resolve2, delayMs));
+      delayMs *= 2;
     }
-    return release;
+  }
+}
+async function getLatestHelmVersion(fallbackToDefault = true) {
+  try {
+    return await fetchLatestHelmVersion();
   } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (!fallbackToDefault) {
+      throw new Error(
+        `Unable to determine the latest Helm version: ${message}. Set 'latest-fallback' to 'true' to install the default version ${stableHelmVersion} instead, or request a specific version`
+      );
+    }
     warning(
-      `Error while fetching latest Helm release: ${err instanceof Error ? err.message : String(err)}. Using default version ${stableHelmVersion}`
+      `Error while fetching latest Helm release: ${message}. Using default version ${stableHelmVersion}. Set 'latest-fallback' to 'false' to fail the step instead`
     );
     return stableHelmVersion;
   }
@@ -41333,19 +41401,52 @@ function getHelmDownloadURL(baseURL, version) {
   const url2 = new URL(urlPath, base);
   return url2.toString();
 }
-function getHelmChecksumURL(baseURL, version) {
-  return getHelmDownloadURL(baseURL, version) + ".sha256";
-}
-async function verifyHelmSHA256(filePath, checksumPath) {
-  const expectedHash = fs4.readFileSync(checksumPath, "utf8").trim().split(/\s+/)[0].toLowerCase();
-  const actualHash = crypto4.createHash("sha256").update(fs4.readFileSync(filePath)).digest("hex");
-  if (actualHash !== expectedHash) {
+async function downloadAndVerifyHelm(baseURL, version, policy = "auto") {
+  const downloadURL = getHelmDownloadURL(baseURL, version);
+  const effectivePolicy = resolveChecksumPolicy(policy);
+  if (effectivePolicy === "disabled") {
     warning(
-      `SHA256 mismatch. Expected: ${expectedHash}, Got: ${actualHash}`
+      `Checksum verification is disabled for Helm downloads from '${baseURL}'`
     );
+    return downloadTool(downloadURL);
   }
+  let checksum;
+  try {
+    const checksumPath = await downloadTool(`${downloadURL}.sha256`);
+    checksum = fs4.readFileSync(checksumPath, "utf8").trim();
+  } catch (error2) {
+    if (effectivePolicy === "if-available" && isChecksumNotFoundError(error2)) {
+      warning(
+        `No SHA-256 checksum is available for ${downloadURL}; continuing without verification. Set checksum-policy to 'required' to fail instead.`
+      );
+      return downloadTool(downloadURL);
+    }
+    throw error2;
+  }
+  if (!/^[a-fA-F0-9]{64}$/.test(checksum)) {
+    throw new Error(`Invalid SHA-256 checksum from ${downloadURL}.sha256`);
+  }
+  const archivePath = await downloadTool(downloadURL);
+  const hash = createHash("sha256");
+  await new Promise((resolve2, reject) => {
+    const archive = fs4.createReadStream(archivePath);
+    archive.on("data", (chunk) => hash.update(chunk));
+    archive.on("error", reject);
+    archive.on("end", resolve2);
+  });
+  const actual = hash.digest("hex");
+  if (actual.toLowerCase() !== checksum.toLowerCase()) {
+    throw new Error(`SHA-256 checksum mismatch for ${downloadURL}`);
+  }
+  return archivePath;
 }
-async function downloadHelm(baseURL, version) {
+function resolveChecksumPolicy(policy) {
+  return policy === "auto" ? "if-available" : policy;
+}
+function isChecksumNotFoundError(error2) {
+  return error2 instanceof HTTPError && (error2.httpStatusCode === 404 || error2.httpStatusCode === 410);
+}
+async function downloadHelm(baseURL, version, fallbackBaseURL, checksumPolicy = "auto") {
   let cachedToolpath = find(helmToolName, version);
   if (cachedToolpath) {
     info(`Restoring '${version}' from cache`);
@@ -41353,26 +41454,39 @@ async function downloadHelm(baseURL, version) {
     info(`Downloading '${version}' from '${baseURL}'`);
     let helmDownloadPath;
     try {
-      helmDownloadPath = await downloadTool(
-        getHelmDownloadURL(baseURL, version)
+      helmDownloadPath = await downloadAndVerifyHelm(
+        baseURL,
+        version,
+        checksumPolicy
       );
-    } catch (exception) {
-      throw new Error(
-        `Failed to download Helm from location ${getHelmDownloadURL(
-          baseURL,
-          version
-        )}`
-      );
+    } catch (error2) {
+      if (fallbackBaseURL) {
+        warning(
+          `Unable to download and verify Helm from '${baseURL}': ${error2 instanceof Error ? error2.message : String(error2)}. Trying fallback '${fallbackBaseURL}'`
+        );
+        try {
+          helmDownloadPath = await downloadAndVerifyHelm(
+            fallbackBaseURL,
+            version,
+            checksumPolicy
+          );
+        } catch (fallbackError) {
+          throw new Error(
+            `Failed to download and verify Helm from '${baseURL}' and fallback '${fallbackBaseURL}': ${fallbackError instanceof Error ? fallbackError.message : String(fallbackError)}`
+          );
+        }
+      } else {
+        throw new Error(
+          `Failed to download and verify Helm from location ${getHelmDownloadURL(
+            baseURL,
+            version
+          )}: ${error2 instanceof Error ? error2.message : String(error2)}`
+        );
+      }
     }
-    try {
-      const checksumPath = await downloadTool(
-        getHelmChecksumURL(baseURL, version)
-      );
-      await verifyHelmSHA256(helmDownloadPath, checksumPath);
-      info("SHA256 verification passed");
-    } catch (err) {
-      warning(
-        `SHA256 verification skipped: ${err instanceof Error ? err.message : String(err)}`
+    if (!helmDownloadPath) {
+      throw new Error(
+        `Failed to download and verify Helm version '${version}'`
       );
     }
     fs4.chmodSync(helmDownloadPath, "755");
