@@ -22,10 +22,7 @@ vi.mock('fs', async (importOriginal) => {
       statSync: vi.fn(),
       chmodSync: vi.fn(),
       readFileSync: vi.fn(),
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-=======
       createReadStream: vi.fn(),
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
       existsSync: vi.fn()
    }
 })
@@ -100,11 +97,7 @@ describe('run.ts', () => {
    // Cleanup mocks after each test to ensure that subsequent tests are not affected by the mocks.
    afterEach(() => {
       vi.restoreAllMocks()
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-      vi.unstubAllEnvs()
-=======
       vi.useRealTimers()
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
    })
 
    test('getExecutableExtension() - return .exe when os is Windows', () => {
@@ -204,37 +197,6 @@ describe('run.ts', () => {
             'v3.8.0'
          )
       ).toBe(expected)
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-   })
-
-   test('getHelmDownloadURL() - preserve a subpath base URL with a trailing slash', () => {
-      vi.mocked(os.platform).mockReturnValue('linux')
-      vi.mocked(os.arch).mockReturnValue('x64')
-
-      const expected =
-         'https://mirror.example/kubernetes/helm/helm-v3.8.0-linux-amd64.tar.gz'
-      expect(
-         run.getHelmDownloadURL(
-            'https://mirror.example/kubernetes/helm/',
-            'v3.8.0'
-         )
-      ).toBe(expected)
-   })
-
-   test('getLatestHelmVersion() - return the latest version of HELM', async () => {
-      const res = {
-         status: 200,
-         text: async () => 'v9.99.999'
-      } as Response
-      vi.spyOn(globalThis, 'fetch').mockResolvedValue(res)
-      expect(await run.getLatestHelmVersion()).toBe('v9.99.999')
-   })
-
-   test('getLatestHelmVersion() - return the stable version of HELM when simulating a network error', async () => {
-      const errorMessage: string = 'Network Error'
-      vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(
-         new Error(errorMessage)
-=======
    })
 
    test('getHelmDownloadURL() - preserve a subpath base URL with a trailing slash', () => {
@@ -303,7 +265,6 @@ describe('run.ts', () => {
       expect(cancel).toHaveBeenCalledTimes(1)
       expect(cancel.mock.invocationCallOrder[0]).toBeLessThan(
          fetchSpy.mock.invocationCallOrder[1]
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
       )
    })
 
@@ -445,25 +406,18 @@ describe('run.ts', () => {
       } as fs.Stats)
    }
 
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-   const inputs = (version: string, versionFile: string) =>
-=======
    const inputs = (
       version: string,
       versionFile: string,
       latestFallback: string = '',
       downloadFallback: string = ''
    ) =>
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
       vi.mocked(core.getInput).mockImplementation((name: string) => {
          if (name === 'version') return version
          if (name === 'version-file') return versionFile
          if (name === 'downloadBaseURL') return downloadBaseURL
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-=======
          if (name === 'downloadBaseURLFallback') return downloadFallback
          if (name === 'latest-fallback') return latestFallback
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
          return ''
       })
 
@@ -676,8 +630,6 @@ describe('run.ts', () => {
       ).rejects.toThrow('exceeded 100 probes')
    })
 
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-=======
    test('run() - fail when latest cannot be determined and latest-fallback is false', async () => {
       stubDownloadChain()
       inputs('latest', '', 'false')
@@ -714,7 +666,6 @@ describe('run.ts', () => {
       expect(toolCache.find).toHaveBeenCalledWith('helm', run.stableHelmVersion)
    })
 
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
    test('run() - resolve the latest patch for a major.minor version input', async () => {
       stubDownloadChain()
       inputs('3.14', '')
@@ -725,8 +676,6 @@ describe('run.ts', () => {
       expect(toolCache.find).toHaveBeenCalledWith('helm', 'v3.14.4')
    })
 
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-=======
    test('run() - resolve a major.minor version from the fallback mirror', async () => {
       stubDownloadChain()
       inputs('3.14', '', '', 'https://fallback.tld')
@@ -750,7 +699,6 @@ describe('run.ts', () => {
       )
    })
 
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
    test('run() - resolve the latest patch for a wildcard patch version input', async () => {
       stubDownloadChain()
       inputs('v3.12.x', '')

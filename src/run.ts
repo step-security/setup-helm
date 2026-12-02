@@ -6,11 +6,7 @@ import * as os from 'os'
 import * as path from 'path'
 import * as util from 'util'
 import * as fs from 'fs'
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-import * as crypto from 'crypto'
-=======
 import {createHash} from 'crypto'
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
 
 import * as toolCache from '@actions/tool-cache'
 import * as core from '@actions/core'
@@ -69,10 +65,7 @@ export const stableHelmVersion = 'v4.3.1'
 export type ChecksumPolicy = 'auto' | 'required' | 'if-available' | 'disabled'
 
 export async function run() {
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
    await validateSubscription()
-=======
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
    let version = core.getInput('version')
    const versionFile = core.getInput('version-file')
 
@@ -162,8 +155,6 @@ export function getValidVersion(version: string): string {
    return 'v' + version
 }
 
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-=======
 export function getChecksumPolicy(value: string): ChecksumPolicy {
    const policy = value.trim().toLowerCase() || 'auto'
    if (
@@ -179,7 +170,6 @@ export function getChecksumPolicy(value: string): ChecksumPolicy {
    return policy
 }
 
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
 // Matches a complete semantic version (major.minor.patch with optional
 // pre-release / build metadata). This is the official regex suggested at
 // https://semver.org/#is-there-a-suggested-regular-expression-regex-to-check-a-semver-string
@@ -238,20 +228,6 @@ export function parseToolVersions(content: string): string {
    return ''
 }
 
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-// Gets the latest helm version or returns a default stable if getting latest fails
-export async function getLatestHelmVersion(): Promise<string> {
-   try {
-      const response = await fetch('https://get.helm.sh/helm-latest-version')
-      const release = (await response.text()).trim()
-      if (!isSemVerShaped(release)) {
-         core.warning(
-            `Unexpected version format from get.helm.sh: '${release}'. Using default version ${stableHelmVersion}`
-         )
-         return stableHelmVersion
-      }
-      return release
-=======
 const latestVersionURL = 'https://get.helm.sh/helm-latest-version'
 
 // Number of attempts made to fetch the latest version before giving up, and
@@ -298,7 +274,6 @@ export async function getLatestHelmVersion(
 ): Promise<string> {
    try {
       return await fetchLatestHelmVersion()
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
    } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       if (!fallbackToDefault) {
@@ -463,30 +438,6 @@ export function getHelmDownloadURL(baseURL: string, version: string): string {
    return url.toString()
 }
 
-<<<<<<< 0ec797367f484540498f8a79905af11815efe314
-export function getHelmChecksumURL(baseURL: string, version: string): string {
-   return getHelmDownloadURL(baseURL, version) + '.sha256'
-}
-
-export async function verifyHelmSHA256(
-   filePath: string,
-   checksumPath: string
-): Promise<void> {
-   const expectedHash = fs
-      .readFileSync(checksumPath, 'utf8')
-      .trim()
-      .split(/\s+/)[0]
-      .toLowerCase()
-   const actualHash = crypto
-      .createHash('sha256')
-      .update(fs.readFileSync(filePath))
-      .digest('hex')
-   if (actualHash !== expectedHash) {
-      core.warning(
-         `SHA256 mismatch. Expected: ${expectedHash}, Got: ${actualHash}`
-      )
-   }
-=======
 export async function downloadAndVerifyHelm(
    baseURL: string,
    version: string,
@@ -550,7 +501,6 @@ function isChecksumNotFoundError(error: unknown): boolean {
       error instanceof toolCache.HTTPError &&
       (error.httpStatusCode === 404 || error.httpStatusCode === 410)
    )
->>>>>>> d61a2b1573a6ceb52a017882ef49bdeb29fd6223
 }
 
 export async function downloadHelm(
@@ -603,17 +553,7 @@ export async function downloadHelm(
          )
       }
 
-      try {
-         const checksumPath = await toolCache.downloadTool(
-            getHelmChecksumURL(baseURL, version)
-         )
-         await verifyHelmSHA256(helmDownloadPath, checksumPath)
-         core.info('SHA256 verification passed')
-      } catch (err) {
-         core.warning(
-            `SHA256 verification skipped: ${err instanceof Error ? err.message : String(err)}`
-         )
-      }
+
 
       fs.chmodSync(helmDownloadPath, '755')
       const extractedPath =
